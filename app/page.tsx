@@ -1,9 +1,15 @@
-import Image from "next/image";
-
-export default function Home() {
+import { trpc, getQueryClient } from "@/trpc/server";
+import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import Client from "./client";
+import { Suspense } from "react";
+export default async function Home() {
+  const queryClient = getQueryClient();
+  void queryClient.prefetchQuery(trpc.hello.queryOptions({ text: 'Hello' }));
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
-      <h1 className="text-4xl font-bold">Hello World</h1>
-    </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Suspense fallback={<div>Loading...</div>}>
+        <Client/>
+      </Suspense>
+    </HydrationBoundary>
   );
 }
